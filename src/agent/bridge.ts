@@ -42,7 +42,7 @@ export class MessageBridge {
         break;
       case 'interactive':
         base.type = 'interactive';
-        base.content = msg.interactive!;
+        base.content = msg.interactive! as unknown as Record<string, unknown>;
         break;
       case 'button':
         base.type = 'interactive';
@@ -50,7 +50,7 @@ export class MessageBridge {
         break;
       case 'order':
         base.type = 'order';
-        base.content = msg.order!;
+        base.content = msg.order! as unknown as Record<string, unknown>;
         break;
       case 'contacts':
         base.type = 'contact';

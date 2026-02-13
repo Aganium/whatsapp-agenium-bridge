@@ -1,6 +1,7 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import winston from 'winston';
+import { reportBug } from './lib/bug-reporter';
 import { WhatsAppConfig, AgentConfig } from './types';
 import { WhatsAppClient } from './whatsapp/client';
 import { WhatsAppWebhook } from './whatsapp/webhook';
@@ -35,7 +36,7 @@ async function main() {
     name: process.env.AGENT_NAME || 'whatsapp-bridge',
     domain: process.env.AGENT_DOMAIN || 'whatsapp.agenium.net',
     apiKey: process.env.AGENT_API_KEY!,
-    dnsUrl: process.env.AGENT_DNS_URL || 'http://185.204.169.26:3000',
+    dnsUrl: process.env.AGENT_DNS_URL || 'https://dns.agenium.net',
   };
 
   const port = parseInt(process.env.PORT || '3000');
@@ -84,8 +85,9 @@ async function main() {
         'send_location', 'send_flow', 'catalog', 'payment', 'group_management',
       ]);
       registrar.startHeartbeat();
-    } catch (err) {
+    } catch (err: any) {
       logger.warn('Agent registration failed — running in standalone mode');
+      reportBug({ severity: 'high', errorType: 'dns', errorCode: 'DNS_REGISTER_FAIL', message: err.message, stackTrace: err.stack }, 'whatsapp-agenium-bridge');
     }
   });
 
@@ -99,6 +101,7 @@ async function main() {
 
 main().catch(err => {
   logger.error('Fatal error', err);
+  reportBug({ severity: 'critical', errorType: 'internal', errorCode: 'FATAL_ERROR', message: err.message, stackTrace: err.stack }, 'whatsapp-agenium-bridge');
   process.exit(1);
 });
 

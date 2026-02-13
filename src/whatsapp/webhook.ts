@@ -70,7 +70,10 @@ export class WhatsAppWebhook {
       .createHmac('sha256', this.config.appSecret)
       .update(JSON.stringify(body))
       .digest('hex');
-    return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig));
+    const sigBuf = Buffer.from(signature);
+    const expectedBuf = Buffer.from(expectedSig);
+    if (sigBuf.length !== expectedBuf.length) return false;
+    return crypto.timingSafeEqual(sigBuf, expectedBuf);
   }
 
   private async processPayload(payload: WhatsAppWebhookPayload): Promise<void> {
